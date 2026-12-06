@@ -5,6 +5,7 @@ export class CoffreView {
             <section class="coffre">
                 <h2>Coffre</h2>
                 <p class="coffre__status" role="status"></p>
+                <div class="coffre__copy-feedback" role="status" aria-atomic="true"></div>
                 <div class="coffre__layout">
                     <div>
                         <div class="coffre__toolbar">
@@ -26,7 +27,7 @@ export class CoffreView {
                 </div>
             </section>
         `;
-        return root.querySelector(".coffre");
+        return root.querySelector(".coffre"); 
     }
 
     renderCards(page, { entries, categories, category, favorites, number, total, selectedId }) {

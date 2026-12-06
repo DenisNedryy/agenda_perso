@@ -137,10 +137,22 @@ export class CoffreCtrl {
     async copy(state, value) {
         try {
             await navigator.clipboard.writeText(value);
-            this.status(state, "Copié.");
         } catch {
             this.status(state, "Impossible de copier.");
+            return;
         }
+
+        if (!this.active(state)) return;
+
+        const feedback = state.page.querySelector(".coffre__copy-feedback");
+        const message = document.createElement("span");
+
+        message.textContent = "Copié.";
+        message.addEventListener("animationend", () => message.remove(), {
+            once: true,
+        });
+
+        feedback.replaceChildren(message);
     }
 
     async togglePassword(state, button) {

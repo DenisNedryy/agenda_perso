@@ -19,7 +19,7 @@ export class CoffreEventBinder {
             if (event.target.matches("[data-coffre-category]")) {
                 this.controller.setFilter("category", event.target.value);
             }
-        };
+        }; 
 
         page.onsubmit = async (event) => {
             const form = event.target;

@@ -377,3 +377,44 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.coffre__copy-feedback {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.coffre__copy-feedback span {
+    display: block;
+    padding: 8px 14px;
+    border-radius: 8px;
+background: #08746d;
+  border-color: #08746d;
+  color: #fff;
+    animation: coffre-copy-fade 1.6s ease-out both;
+}
+
+@keyframes coffre-copy-fade {
+    0%, 45% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coffre__copy-feedback span {
+        animation-name: coffre-copy-opacity;
+    }
+}
+
+@keyframes coffre-copy-opacity {
+    0%, 45% { opacity: 1; }
+    100% { opacity: 0; }
+}
