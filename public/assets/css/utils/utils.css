@@ -63,7 +63,7 @@
 .btn-mini {
     padding: 5px;
     border: none;
-    background-color: rgb(253, 243, 217);
+    background-color: white;
     border-radius: 3px;
     color: black;
     font-size: 13px;
@@ -73,8 +73,8 @@
 }
 
 .btn-mini:hover {
-    background-color: rgb(216, 69, 138);
-    color: white;
+  background-color: rgba(216, 69, 138, 0.11);
+    filter: brightness(0.95);
 }
 
 .btn-mini-white {
@@ -205,7 +205,7 @@
 
 
 
-.mutatedBludeBg {
+/* .mutatedBludeBg {
     background-color: rgb(217, 230, 251);
 }
 
@@ -215,4 +215,94 @@
 
 .redBg {
     background-color: rgb(253, 243, 217);
+} */
+
+.modalContent__body__spaceRepetition {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.modalContent__body__spaceRepetition .btn-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    margin: 0;
+    background-color: #fff;
+    border: 1px solid #d1d9e0;
+    border-radius: 7px;
+    color: #24292f;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.modalContent__body__spaceRepetition .btn-mini:hover {
+    background-color: #f6f8fa;
+    border-color: #afb8c1;
+    filter: none;
+}
+
+.modalContent__body__spaceRepetition .btn-mini:active {
+    filter: brightness(.92);
+}
+
+.modalContent__body__spaceRepetition .btn-mini i {
+    font-size: 13px;
+    pointer-events: none;
+}
+
+/* Réinitialiser */
+
+.modalContent__body__spaceRepetition .btn-resetCard {
+    flex-direction: row-reverse;
+    background-color: transparent;
+    border-color: transparent;
+    color: #57606a;
+}
+
+.modalContent__body__spaceRepetition .btn-resetCard:hover {
+    background-color: #fff1f0;
+    border-color: transparent;
+    color: #cf222e;
+}
+
+/* Valider */
+
+.modalContent__body__spaceRepetition .btn-nextStep {
+    background-color: #16834b;
+    border-color: #16834b;
+    color: white;
+    font-weight: 600;
+}
+
+.modalContent__body__spaceRepetition .btn-nextStep:hover {
+    background-color: #116b3d;
+    border-color: #116b3d;
+}
+
+/* Responsive */
+
+@media (max-width: 550px) {
+    .modalContent__body__spaceRepetition {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .modalContent__body__spaceRepetition .btn-mini {
+        width: 100%;
+        padding: 0 8px;
+        height: 40px;
+    }
 }

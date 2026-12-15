@@ -19,7 +19,6 @@ body .hidden {
     padding: 15px;
     background-color: white;
     color: black;
-    width: 400px;
     animation-name: afr;
     animation-duration: .4s;
     animation-fill-mode: forwards;

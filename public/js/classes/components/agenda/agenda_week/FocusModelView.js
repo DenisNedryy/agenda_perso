@@ -160,7 +160,7 @@ export class FocusModalView {
         divType.append(labelType, select);
 
         // --- bouton Update ---
-        const btnSubmit = document.createElement("button");
+        const btnSubmit = document.createElement("button"); 
         btnSubmit.classList.add("btn", "btn-updateTask");
         btnSubmit.setAttribute("type", "submit");
         btnSubmit.textContent = "Update";
@@ -352,10 +352,10 @@ export class FocusModalView {
     renderSpaceRepetition(task) {
         const el = document.querySelector(".modalContent__body__spaceRepetition");
         el.innerHTML = `
-            <button class="btn-mini redBg btn-resetCard">Reset <i class="fa-solid fa-rotate-left"></i></button>  
-            <button class="btn-mini mutatedRed btn-reviewTomorow btn">Review Tomorrow </button> 
-            <button class="btn-mini mutatedBludeBg btn-intervalRollback">Roll Back (${this.dateModel.convertStepRollBack(task.step)} jours)</button>
-            <button class="btn-mini btn-nextStep">Next Step <i class="fa-solid fa-check"></i>  (${this.dateModel.convertStep(task.step)} jours)</button>
+            <button class="btn-mini redBg btn-resetCard">Réinitialiser <i class="fa-solid fa-rotate-left"></i></button>  
+            <button class="btn-mini mutatedRed btn-reviewTomorow btn">Demain</button> 
+            <button class="btn-mini mutatedBludeBg btn-intervalRollback">Reculer: ${this.dateModel.convertStepRollBack(task.step)} j</button>
+            <button class="btn-mini btn-nextStep"><i class="fa-solid fa-check"></i>Valider: ${this.dateModel.convertStep(task.step)} jours</button>
         `;
     }
 }
