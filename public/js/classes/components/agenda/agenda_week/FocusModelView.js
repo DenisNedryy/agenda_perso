@@ -1,361 +1,420 @@
+
 export class FocusModalView {
 
     constructor(dateModel) {
         this.dateModel = dateModel;
     }
 
+    render(task) {
+        this.renderModal(task, ".modalFocus", "");
+    }
+
     renderMobile(task) {
-        const el = document.querySelector(".modalFocus2");
+        this.renderModal(task, ".modalFocus2", "2");
+    }
+
+    renderModal(task, selector, suffix) {
+        const el = document.querySelector(selector);
         if (!el) return;
 
-        // Nettoyage du contenu précédent
-        el.innerHTML = "";
+        const isRevision = task.type === "spaced_repetition";
 
-        const date = new Date(task.date);
-        const year = date.getFullYear();
-        const month = date.getMonth() + 1;
-        const day = date.getDate();
-        const monthName = this.dateModel?.yearMonth?.[month - 1] || month;
+        const labels = {
+            tasks: "Tâche",
+            movies: "Film",
+            courses: "Courses",
+            rdvs: "Rendez-vous",
+            events: "Événement",
+            projets: "Projet",
+            spaced_repetition: "Révision"
+        };
 
-        // === MODAL CONTENT ===
-        const modalContent = document.createElement("div");
-        modalContent.classList.add("modalContent");
+        const category = labels[task.type] || task.type || "Événement";
+
+        const node = (tag, className = "", content) => {
+            const element = document.createElement(tag);
+
+            if (className) element.className = className;
+            if (content !== undefined) element.textContent = content;
+
+            return element;
+        };
+
+        // === MODAL ===
+
+        const modalContent = node(
+            "div",
+            "modalContent focusModalV2"
+        );
+
         modalContent.dataset.id = task.id;
+        modalContent.dataset.type = task.type;
+
+        modalContent.setAttribute("role", "dialog");
+        modalContent.setAttribute("aria-modal", "true");
+        modalContent.setAttribute(
+            "aria-label",
+            `Détail : ${task.name || category}`
+        );
 
         // === HEADER ===
-        const header = document.createElement("div");
-        header.classList.add("modalContent__header");
 
-        const iconUpdate = document.createElement("i");
-        iconUpdate.classList.add("fa-solid", "fa-pencil", "task-update2");
+        const header = node("div", "modalContent__header");
 
-        const iconDelete = document.createElement("i");
-        iconDelete.classList.add("fa-solid", "fa-trash-can", "task-delete2");
+        const headerTitle = node("div", "focusModalV2__heading");
 
-        const iconLeave = document.createElement("i");
-        iconLeave.classList.add("fa-solid", "fa-xmark", "task-leave2");
+        const headerIcon = node("i", "fa-solid fa-list-ul");
+        headerIcon.setAttribute("aria-hidden", "true");
 
-        header.append(iconUpdate, iconDelete, iconLeave);
+        headerTitle.append(
+            headerIcon,
+            node(
+                "span",
+                "",
+                isRevision
+                    ? "Détail de la révision"
+                    : "Détail de la tâche"
+            )
+        );
+
+        const headerActions = node(
+            "div",
+            "focusModalV2__actions"
+        );
+
+        const action = (icon, actionClass, label) => {
+            const element = node(
+                "i",
+                `fa-solid ${icon} ${actionClass}${suffix} focusModalV2__action`
+            );
+
+            element.setAttribute("role", "button");
+            element.setAttribute("tabindex", "0");
+            element.setAttribute("aria-label", label);
+            element.title = label;
+
+            element.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    element.click();
+                }
+            });
+
+            return element;
+        };
+
+        headerActions.append(
+            action("fa-pencil", "task-update", "Modifier"),
+            action("fa-trash-can", "task-delete", "Supprimer"),
+            action("fa-xmark", "task-leave", "Fermer")
+        );
+
+        header.append(headerTitle, headerActions);
 
         // === BODY ===
-        const body = document.createElement("div");
-        body.classList.add("modalContent__body");
 
-        // -- bloc name --
-        const nameBlock = document.createElement("div");
-        nameBlock.classList.add("modalContent__body__name");
+        const body = node("div", "modalContent__body");
 
-        const boxTitle = document.createElement("div");
-        boxTitle.classList.add("boxTitle");
+        const nameBlock = node(
+            "div",
+            "modalContent__body__name"
+        );
 
-        const nameInner = document.createElement("div");
+        const boxTitle = node("div", "boxTitle");
 
-        const pType = document.createElement("p");
-        pType.classList.add("type-title");
-        pType.textContent = task.type;
+        const nameInfo = node(
+            "div",
+            "focusModalV2__nameInfo"
+        );
 
-        const pName = document.createElement("p");
-        pName.classList.add("focusTask-title");
-        pName.textContent = task.name;
+        // Catégorie
 
-        const pDate = document.createElement("p");
-        pDate.textContent = `${day} ${monthName} ${year}`;
+        const typeTitle = node("p", "type-title", category);
+        typeTitle.dataset.type = task.type;
 
-        nameInner.append(pType, pName, pDate);
-        nameBlock.append(boxTitle, nameInner);
-        body.appendChild(nameBlock);
+        // Titre
 
-        // -- description optionnelle --
+        const taskName = node(
+            "p",
+            "focusTask-title",
+            task.name || "Sans titre"
+        );
+
+        // Date
+
+        const dateLine = node("p", "focusModalV2__date");
+
+        const dateIcon = node(
+            "i",
+            "fa-solid fa-calendar-days"
+        );
+
+        dateIcon.setAttribute("aria-hidden", "true");
+
+        dateLine.append(
+            dateIcon,
+            node("span", "", this.formatDate(task.date))
+        );
+
+        nameInfo.append(typeTitle, taskName, dateLine);
+
+        nameBlock.append(boxTitle, nameInfo);
+        body.append(nameBlock);
+
+        // === DESCRIPTION ===
+
         if (task.description) {
-            const descWrap = document.createElement("div");
-            descWrap.classList.add("modalContent__body__description");
 
-            const descIcon = document.createElement("i");
-            descIcon.classList.add("fa-solid", "fa-bars");
+            const descWrap = node(
+                "div",
+                "modalContent__body__description"
+            );
 
-            const descTextContainer = document.createElement("div");
+            const descText = node(
+                "div",
+                "focusModalV2__descriptionText"
+            );
 
-            const descTextArray = task.description.split("\n");
-            descTextArray.forEach((cell) => {
-                const descText = document.createElement("p");
-                descText.textContent = cell;
-                descTextContainer.appendChild(descText);
-            })
+            String(task.description)
+                .split("\n")
+                .forEach(line => {
+                    descText.append(node("p", "", line));
+                });
 
-            descWrap.append(descIcon, descTextContainer);
-            body.appendChild(descWrap);
+            descWrap.append(
+                node("p", "focusModalV2__label", "Description"),
+                descText
+            );
+
+            body.append(descWrap);
         }
 
-        // -- bouton Review Tomorrow (si pas spaced_repetition) --
-        if (task.type !== "spaced_repetition") {
-            const btnContainer = document.createElement("div");
-            const btn = document.createElement("button");
-            btn.classList.add("btn-mini", "btn-task-reviewTomorow");
-            btn.setAttribute("type", "button");
-            btn.textContent = "Review Tomorrow";
-            btnContainer.appendChild(btn);
-            body.appendChild(btnContainer);
+        // === REVIEW TOMORROW ===
+
+        if (!isRevision) {
+
+            const wrapper = node(
+                "div",
+                "focusModalV2__review"
+            );
+
+            const button = node(
+                "button",
+                "btn-mini btn-task-reviewTomorow",
+                "Réviser demain"
+            );
+
+            button.type = "button";
+
+            wrapper.append(button);
+            body.append(wrapper);
         }
 
-        // -- espace répétition (vide pour l’instant) --
-        const srContainer = document.createElement("div");
-        srContainer.classList.add("modalContent__body__spaceRepetition");
-        body.appendChild(srContainer);
+        // === SPACED REPETITION ===
 
-        // === FOOTER ===
-        const footer = document.createElement("div");
-        footer.classList.add("modalContent__footer", "hidden");
+        const spaceRep = node(
+            "div",
+            "modalContent__body__spaceRepetition"
+        );
 
-        const form = document.createElement("form");
+        body.append(spaceRep);
 
-        // --- champ Name ---
-        const divName = document.createElement("div");
-        const labelName = document.createElement("label");
-        labelName.textContent = "Name";
-        const inputName = document.createElement("input");
-        inputName.setAttribute("type", "text");
-        inputName.setAttribute("name", "name");
-        divName.append(labelName, inputName);
+        // === FORMULAIRE DE MODIFICATION ===
 
-        // --- champ Description ---
-        const divDesc = document.createElement("div");
-        const labelDesc = document.createElement("label");
-        labelDesc.setAttribute("for", "description");
-        labelDesc.textContent = "Description";
-        const textarea = document.createElement("textarea");
-        textarea.setAttribute("name", "description");
-        textarea.setAttribute("id", "description");
-        divDesc.append(labelDesc, textarea);
+        const footer = node(
+            "div",
+            "modalContent__footer hidden"
+        );
 
-        // --- champ Time ---
-        const divTime = document.createElement("div");
+        const form = node("form");
 
-        const labelTime = document.createElement("label");
-        labelTime.setAttribute("for", "timeSelect");
-        labelTime.textContent = "Time";
+        const field = (labelText, control, id) => {
 
-        const inputTime = document.createElement("input");
-        inputTime.setAttribute("type", "time");
-        inputTime.setAttribute("name", "scheduled_time");
-        inputTime.setAttribute("id", "timeSelect");
+            const wrapper = node("div");
+            const label = node("label", "", labelText);
 
-        divTime.appendChild(labelTime);
-        divTime.appendChild(inputTime);
+            if (id) {
+                control.id = id;
+                label.htmlFor = id;
+            }
 
+            wrapper.append(label, control);
+            form.append(wrapper);
 
-        const options = [
-            { value: "tasks", text: "Tasks" },
-            { value: "movies", text: "Movies" },
-            { value: "courses", text: "Courses" },
-            { value: "rdvs", text: "Rdvs" },
-            { value: "events", text: "Events" },
-            { value: "projets", text: "Projets" }
-        ];
-        options.forEach(opt => {
-            const optionEl = document.createElement("option");
-            optionEl.value = opt.value;
-            optionEl.textContent = opt.text;
-            select.appendChild(optionEl);
+            return control;
+        };
+
+        // Nom
+
+        const nameInput = node("input");
+
+        nameInput.type = "text";
+        nameInput.name = "name";
+        nameInput.value = task.name || "";
+
+        field("Nom", nameInput);
+
+        // Description
+
+        const description = node("textarea");
+
+        description.name = "description";
+        description.value = task.description || "";
+
+        field("Description", description, "description");
+
+        // Type
+
+        const typeSelect = node("select");
+
+        typeSelect.name = "type";
+
+        [
+            "tasks",
+            "movies",
+            "courses",
+            "rdvs",
+            "events",
+            "projets"
+        ].forEach(value => {
+
+            const option = node("option", "", labels[value]);
+
+            option.value = value;
+
+            typeSelect.append(option);
         });
-        divType.append(labelType, select);
 
-        // --- bouton Update ---
-        const btnSubmit = document.createElement("button"); 
-        btnSubmit.classList.add("btn", "btn-updateTask");
-        btnSubmit.setAttribute("type", "submit");
-        btnSubmit.textContent = "Update";
+        if (!isRevision && labels[task.type]) {
+            typeSelect.value = task.type;
+        }
 
-        form.append(divName, divDesc, divType, divTime, btnSubmit);
-        footer.appendChild(form);
+        field("Type", typeSelect, "typeSelect");
 
-        // === ASSEMBLAGE FINAL ===
+        // Heure
+
+        const timeInput = node("input");
+
+        timeInput.type = "time";
+        timeInput.name = "scheduled_time";
+
+        timeInput.value = task.scheduled_time
+            ? String(task.scheduled_time).slice(0, 5)
+            : "";
+
+        field("Heure", timeInput, "timeSelect");
+
+        // Enregistrement
+
+        const submit = node(
+            "button",
+            "btn btn-updateTask",
+            "Enregistrer"
+        );
+
+        submit.type = "submit";
+
+        form.append(submit);
+        footer.append(form);
+
+        // === ASSEMBLAGE ===
+
         modalContent.append(header, body, footer);
-        el.appendChild(modalContent);
 
-        // === si spaced_repetition ===
-        if (task.type === "spaced_repetition") {
-            this.renderSpaceRepetition(task);
+        el.replaceChildren(modalContent);
+
+        if (isRevision) {
+            this.renderSpaceRepetition(task, spaceRep);
         }
     }
 
+    // === FORMATAGE DE LA DATE ===
 
-    render(task) {
-        const el = document.querySelector(".modalFocus");
+    formatDate(value) {
+
+        if (!value) return "";
+
+        const date =
+            typeof value === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(value)
+                ? new Date(`${value}T00:00:00`)
+                : new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return String(value);
+        }
+
+        const label = new Intl.DateTimeFormat("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).format(date);
+
+        return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    // === ACTIONS DE RÉPÉTITION ESPACÉE ===
+
+    renderSpaceRepetition(task, container) {
+
+        const el = container || document.querySelector(
+            ".modalContent__body__spaceRepetition"
+        );
+
         if (!el) return;
 
-        const date = new Date(task.date);
-        const year = date.getFullYear();
-        const month = date.getMonth() + 1;
-        const day = date.getDate();
+        const rollback = this.dateModel.convertStepRollBack(task.step);
 
-        // Création de la modal content
-        const modalContent = document.createElement('div');
-        modalContent.classList.add('modalContent');
-        modalContent.dataset.id = task.id;
+        const nextStep = this.dateModel.convertStep(task.step);
 
-        // Header
-        const header = document.createElement('div');
-        header.classList.add('modalContent__header');
-        ['fa-solid fa-pencil task-update', 'fa-solid fa-trash-can task-delete', 'fa-solid fa-xmark task-leave']
-            .forEach(cls => {
-                const icon = document.createElement('i');
-                icon.className = cls;
-                header.appendChild(icon);
-            });
-        modalContent.appendChild(header);
+        const dayLabel = Number(nextStep) === 1 ? "jour" : "jours";
 
-        // Body
-        const body = document.createElement('div');
-        body.classList.add('modalContent__body');
+        const button = (classes, label, icon) => {
 
-        // Name section
-        const bodyName = document.createElement('div');
-        bodyName.classList.add('modalContent__body__name');
+            const element = document.createElement("button");
 
-        const boxTitle = document.createElement('div');
-        boxTitle.classList.add('boxTitle');
-        bodyName.appendChild(boxTitle);
+            element.type = "button";
+            element.className = `btn-mini ${classes}`;
 
-        const nameInfo = document.createElement('div');
-        const typeTitle = document.createElement('p');
-        typeTitle.classList.add('type-title');
-        typeTitle.textContent = task.type;
+            if (icon) {
 
-        const taskName = document.createElement('p');
-        taskName.className = "focusTask-title";
-        taskName.textContent = task.name;
+                const i = document.createElement("i");
 
-        const datePara = document.createElement('p');
-        datePara.textContent = `${day} ${this.dateModel.yearMonth[month - 1]} ${year}`;
+                i.className = `fa-solid ${icon}`;
+                i.setAttribute("aria-hidden", "true");
 
-        nameInfo.append(typeTitle, taskName, datePara);
-        bodyName.appendChild(nameInfo);
-        body.appendChild(bodyName);
+                element.append(i);
+            }
 
-        // Description section
-        if (task.description) {
-            const descDiv = document.createElement('div');
-            descDiv.classList.add('modalContent__body__description');
+            element.append(document.createTextNode(label));
 
-            const descIcon = document.createElement('i');
-            descIcon.className = 'fa-solid fa-bars';
+            return element;
+        };
 
-            const descText = document.createElement('div');
-            // descText.textContent = task.description;
+        el.replaceChildren(
 
-            const descriptionContentArray = task.description.split("\n");
+            button(
+                "redBg btn-resetCard",
+                "Réinitialiser",
+                "fa-rotate-left"
+            ),
 
-            descriptionContentArray.forEach((cell) => {
-                const descTextParas = document.createElement('p');
-                descTextParas.textContent = cell;
-                descText.appendChild(descTextParas);
-            })
+            button(
+                "mutatedRed btn-reviewTomorow btn",
+                "Demain"
+            ),
 
-            descDiv.append(descIcon, descText);
-            body.appendChild(descDiv);
-        }
+            button(
+                "mutatedBludeBg btn-intervalRollback",
+                `Reculer : ${rollback} j`
+            ),
 
-        // Bouton "Review Tomorrow"
-        if (task.type !== 'spaced_repetition') {
-            const btnWrapper = document.createElement('div');
-            const reviewBtn = document.createElement('button');
-            reviewBtn.className = 'btn-mini btn-task-reviewTomorow';
-            reviewBtn.textContent = 'Review Tomorrow';
-            btnWrapper.appendChild(reviewBtn);
-            body.appendChild(btnWrapper);
-        }
-
-        // Space repetition
-        const spaceRep = document.createElement('div');
-        spaceRep.classList.add('modalContent__body__spaceRepetition');
-        body.appendChild(spaceRep);
-
-        modalContent.appendChild(body);
-
-        // Footer (formulaire)
-        const footer = document.createElement('div');
-        footer.classList.add('modalContent__footer', 'hidden');
-
-        const form = document.createElement('form');
-
-        // Name input
-        const nameDiv = document.createElement('div');
-        const nameLabel = document.createElement('label');
-        nameLabel.textContent = 'Name';
-        const nameInput = document.createElement('input');
-        nameInput.type = 'text';
-        nameInput.name = 'name';
-        nameDiv.append(nameLabel, nameInput);
-
-        // Description textarea
-        const descDivForm = document.createElement('div');
-        const descLabel = document.createElement('label');
-        descLabel.setAttribute('for', 'description');
-        descLabel.textContent = 'Description';
-        const descTextarea = document.createElement('textarea');
-        descTextarea.name = 'description';
-        descTextarea.id = 'description';
-        descDivForm.append(descLabel, descTextarea);
-
-        // Type select
-        const typeDiv = document.createElement('div');
-        const typeLabel = document.createElement('label');
-        typeLabel.setAttribute('for', 'typeSelect');
-        typeLabel.textContent = 'Type';
-        const typeSelect = document.createElement('select');
-        typeSelect.id = 'typeSelect';
-        typeSelect.name = 'type';
-        ['tasks', 'movies', 'courses', 'rdvs', 'events', 'projets'].forEach(value => {
-            const option = document.createElement('option');
-            option.value = value;
-            option.textContent = value.charAt(0).toUpperCase() + value.slice(1);
-            typeSelect.appendChild(option);
-        });
-        typeDiv.append(typeLabel, typeSelect);
-
-
-        // --- champ Time ---
-        const divTime = document.createElement("div");
-
-        const labelTime = document.createElement("label");
-        labelTime.setAttribute("for", "timeSelect");
-        labelTime.textContent = "Time";
-
-        const inputTime = document.createElement("input");
-        inputTime.setAttribute("type", "time");
-        inputTime.setAttribute("name", "scheduled_time");
-        inputTime.setAttribute("id", "timeSelect");
-
-        divTime.appendChild(labelTime);
-        divTime.appendChild(inputTime);
-
-        // Submit button
-        const submitBtn = document.createElement('button');
-        submitBtn.type = 'submit';
-        submitBtn.className = 'btn btn-updateTask';
-        submitBtn.textContent = 'Update';
-
-        form.append(nameDiv, descDivForm, typeDiv, divTime, submitBtn);
-        footer.appendChild(form);
-        modalContent.appendChild(footer);
-
-        // Remplacement du contenu existant
-        el.innerHTML = '';
-        el.appendChild(modalContent);
-
-        // Si spaced_repetition, appel de la méthode correspondante
-        if (task.type === "spaced_repetition") this.renderSpaceRepetition(task);
-    }
-
-
-
-    renderSpaceRepetition(task) {
-        const el = document.querySelector(".modalContent__body__spaceRepetition");
-        el.innerHTML = `
-            <button class="btn-mini redBg btn-resetCard">Réinitialiser <i class="fa-solid fa-rotate-left"></i></button>  
-            <button class="btn-mini mutatedRed btn-reviewTomorow btn">Demain</button> 
-            <button class="btn-mini mutatedBludeBg btn-intervalRollback">Reculer: ${this.dateModel.convertStepRollBack(task.step)} j</button>
-            <button class="btn-mini btn-nextStep"><i class="fa-solid fa-check"></i>Valider: ${this.dateModel.convertStep(task.step)} jours</button>
-        `;
+            button(
+                "btn-nextStep",
+                `Valider : ${nextStep} ${dayLabel}`,
+                "fa-check"
+            )
+        );
     }
 }
